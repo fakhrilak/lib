@@ -8,7 +8,7 @@ from airflow.operators.empty import EmptyOperator
 
 PARAM_SPEC = {'genericImpalaShellGroup': {'SQL': {'default': '', 'help': 'Parameter ${SQL}'}}}
 
-
+print("test commit 2")
 def genericImpalaShellGroup(group_id, params=None):
     """Task Group hasil migrasi subworkflow 'GENERIC-Impala-shell'."""
     default_params = {'SQL': ''}
