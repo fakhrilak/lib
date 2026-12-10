@@ -17,7 +17,7 @@ def lvl2ParamGroup(group_id, params=None):
 
     def _sub(val):
         return re.sub(r"\$\{(\w+)\}", lambda m: str(p.get(m.group(1), m.group(0))), str(val))
-
+    print("hello world")
     beeline_env = {
         "beeline_host": "{{ (dag_run.conf or {}).get('beeline_host', '') }}",
         "beeline_port": "{{ (dag_run.conf or {}).get('beeline_port', '10001') }}",
