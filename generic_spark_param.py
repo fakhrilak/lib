@@ -3,8 +3,8 @@
 
 import re
 from airflow.utils.task_group import TaskGroup
-from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
+from cloudera.cdp.airflow.operators.cde_operator import CDEJobRunOperator
 
 PARAM_SPEC = {'genericSparkParamGroup': {'ARG1': {'default': '', 'help': 'Parameter ${ARG1}'}, 'ARG2': {'default': '', 'help': 'Parameter ${ARG2}'}, 'ARG3': {'default': '', 'help': 'Parameter ${ARG3}'}}}
 
@@ -190,13 +190,11 @@ def genericSparkParamGroup(group_id, params=None):
             python_callable=_cde_monitor_node_marker,
         )
 
-        # Shell Execute Task: shell-e124
-        bash_cmd_shell_e124 = f"cd {DAG_DIR}/generic_spark_param__shell_e124 || exit 1\n" + _sub("""
-bash ./pyspark3-using-shell.sh "${ARG1}" "${ARG2}" "${ARG3}"
-""")
-        shell_e124 = BashOperator(
+        # Spark Task untuk node 'shell-e124'
+        shell_e124 = CDEJobRunOperator(
+            job_name='shell_e124-spark-job',
             task_id='shell_e124',
-            bash_command=bash_cmd_shell_e124,
+            overrides={'spark': {'args': [_sub('${ARG1}'), _sub('${ARG2}'), _sub('${ARG3}')]}},
         )
 
         Start >> shell_e124
