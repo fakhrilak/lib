@@ -270,7 +270,7 @@ def stagingSpFmiBifastGroup(group_id, params=None):
             env=beeline_env,
             append_env=True,
             bash_command='set -u\nHS2_HOST="${beeline_host:?beeline_host belum diset di dag_run.conf / env}"\nHS2_PORT="${beeline_port:-10001}"\nHS2_SCHEMA="${beeline_schema:-default}"\nHS2_USER="${beeline_user:?beeline_user belum diset di dag_run.conf / env}"\nHS2_PASS="${beeline_password:?beeline_password belum diset di dag_run.conf / env}"\nRES_NAME="${CDE_RESOURCE_NAME:-staging-sp-fmi-bifast}"\nTRUSTSTORE_PATH="${beeline_truststore:-{DAG_DIR}/cm-auto-global_truststore.jks}"\nTRUSTSTORE_PASS="${beeline_truststore_password:-changeit}"\nJDBC_URI="jdbc:hive2://${HS2_HOST}:${HS2_PORT}/${HS2_SCHEMA};transportMode=http;httpPath=cliservice;ssl=true;sslTrustStore=${TRUSTSTORE_PATH};trustStorePassword=${TRUSTSTORE_PASS}"\nHQL_FILE="/tmp/hive2_def8_$$.hql"\ncat <<\'EOF_HQL\' > "$HQL_FILE"\n{HQL_CONTENT}\nEOF_HQL\nbeeline -u "$JDBC_URI" -n "$HS2_USER" -p "$HS2_PASS" -f "$HQL_FILE"\nRC=$?\nrm -f "$HQL_FILE"\nexit $RC'.replace('{DAG_DIR}', globals().get('DAG_DIR', '/app/mount/staging-sp-fmi-bifast')).replace('{HQL_CONTENT}', _sub("""
--- TODO: isi query tidak ditemukan, periksa file HQL/SQL untuk node ini
+INSERT OVERWRITE TABLE staging_bifast.sp_fmi_bifast SELECT trx_id, trx_date, bank_code, amount, status FROM integrated.sps_bifast_bk;
 """)),
         )
 
