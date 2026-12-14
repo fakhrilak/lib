@@ -3,8 +3,8 @@
 
 import re
 from airflow.utils.task_group import TaskGroup
-from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
+from cloudera.cdp.airflow.operators.cde_operator import CDEJobRunOperator
 
 PARAM_SPEC = {'getFileFromFtpByPatternGroup': {'DATALAKE_AREA': {'default': '', 'help': 'Parameter ${DATALAKE_AREA}'}, 'FILE_PATTERN': {'default': '', 'help': 'Parameter ${FILE_PATTERN}'}, 'FTP_HOST': {'default': '', 'help': 'Parameter ${FTP_HOST}'}, 'FTP_PASS': {'default': '', 'help': 'Parameter ${FTP_PASS}'}, 'FTP_PORT': {'default': '', 'help': 'Parameter ${FTP_PORT}'}, 'FTP_USER': {'default': '', 'help': 'Parameter ${FTP_USER}'}, 'TARGET_SCHEMA': {'default': '', 'help': 'Parameter ${TARGET_SCHEMA}'}, 'TARGET_TABLE': {'default': '', 'help': 'Parameter ${TARGET_TABLE}'}}}
 
@@ -257,13 +257,11 @@ def getFileFromFtpByPatternGroup(group_id, params=None):
             python_callable=_cde_monitor_node_marker,
         )
 
-        # Shell Execute Task: spark-959c
-        bash_cmd_spark_959c = f"cd {DAG_DIR}/get_file_from_ftp_by_pattern__spark_959c || exit 1\n" + _sub("""
-bash ./run_pyspark3.sh getFileFromFTPbyPattern.py "${FTP_HOST}" "${FTP_PORT}" "${FTP_USER}" "${FTP_PASS}" "${DATALAKE_AREA}" "${TARGET_SCHEMA}" "${TARGET_TABLE}" "${FILE_PATTERN}"
-""")
-        spark_959c = BashOperator(
+        # Spark Task untuk node 'spark-959c'
+        spark_959c = CDEJobRunOperator(
+            job_name='spark_959c-spark-job',
             task_id='spark_959c',
-            bash_command=bash_cmd_spark_959c,
+            overrides={'spark': {'args': [_sub('${FTP_HOST}'), _sub('${FTP_PORT}'), _sub('${FTP_USER}'), _sub('${FTP_PASS}'), _sub('${DATALAKE_AREA}'), _sub('${TARGET_SCHEMA}'), _sub('${TARGET_TABLE}'), _sub('${FILE_PATTERN}')]}},
         )
 
         Start >> spark_959c
