@@ -7,6 +7,8 @@ from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 from cloudera.cdp.airflow.operators.cde_operator import CDEJobRunOperator
 
+PARAM_SPEC = {'stagingBifastPortalDbRppGroup': {'TABLE_TARGET': {'default': '', 'help': 'Parameter ${TABLE_TARGET}'}}}
+
 # ===== CDE Node Monitoring Callback (fail-safe: never fails job if platform is unreachable) =====
 _CDE_MONITOR_DEFAULT_CONN_ID = "cde_monitoring_webhook"
 _CDE_MONITOR_DEFAULT_URL = "http://192.168.100.21:3000/api/monitoring/ingest"
@@ -236,7 +238,7 @@ MONITORING_DEFAULT_ARGS = {
 
 def stagingBifastPortalDbRppGroup(group_id, params=None):
     """Task Group hasil migrasi subworkflow 'Staging BIFAST Portal DB RPP'."""
-    default_params = {}
+    default_params = {'TABLE_TARGET': ''}
     p = {**default_params, **(params or {})}
 
     def _sub(val):
@@ -271,7 +273,7 @@ def stagingBifastPortalDbRppGroup(group_id, params=None):
             env=beeline_env,
             append_env=True,
             bash_command='set -u\nHS2_HOST="${beeline_host:?beeline_host belum diset di dag_run.conf / env}"\nHS2_PORT="${beeline_port:-10001}"\nHS2_SCHEMA="${beeline_schema:-default}"\nHS2_USER="${beeline_user:?beeline_user belum diset di dag_run.conf / env}"\nHS2_PASS="${beeline_password:?beeline_password belum diset di dag_run.conf / env}"\nRES_NAME="${CDE_RESOURCE_NAME:-staging-bifast-portal-db-rpp}"\nTRUSTSTORE_PATH="${beeline_truststore:-{DAG_DIR}/cm-auto-global_truststore.jks}"\nTRUSTSTORE_PASS="${beeline_truststore_password:-changeit}"\nJDBC_URI="jdbc:hive2://${HS2_HOST}:${HS2_PORT}/${HS2_SCHEMA};transportMode=http;httpPath=cliservice;ssl=true;sslTrustStore=${TRUSTSTORE_PATH};trustStorePassword=${TRUSTSTORE_PASS}"\nHQL_FILE="/tmp/hive2_6f57_$$.hql"\ncat <<\'EOF_HQL\' > "$HQL_FILE"\n{HQL_CONTENT}\nEOF_HQL\nbeeline -u "$JDBC_URI" -n "$HS2_USER" -p "$HS2_PASS" -f "$HQL_FILE"\nRC=$?\nrm -f "$HQL_FILE"\nexit $RC'.replace('{DAG_DIR}', globals().get('DAG_DIR', '/app/mount/staging-bifast-portal-db-rpp')).replace('{HQL_CONTENT}', _sub("""
--- TODO: isi query tidak ditemukan, periksa file HQL/SQL untuk node ini
+TRUNCATE TABLE staging_bifast.${TABLE_TARGET};
 """)),
         )
 
